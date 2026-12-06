@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Media Tracker — Персональный менеджер медиаколлекции</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --success-hover: #059669;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --warning: #f59e0b;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-hover: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #059669;
+      --success-hover: #047857;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --warning: #d97706;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 24px 16px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    input[type="text"], select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.05s;
+      color: #fff;
+    }
+
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); }
+    .btn-success:hover { background: var(--success-hover); }
+    .btn-danger { background: var(--danger); }
+    .btn-danger:hover { background: var(--danger-hover); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: var(--surface-hover); }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
+
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      background: rgba(59, 130, 246, 0.12);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-hover);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge-type { background: rgba(59, 130, 246, 0.18); color: #60a5fa; }
+    [data-theme="light"] .badge-type { color: #1d4ed8; }
+
+    .status-Завершено { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .status-В-процессе { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .status-В-планах { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+    .status-Брошено { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+
+    [data-theme="light"] .status-Завершено { color: #047857; }
+    [data-theme="light"] .status-В-процессе { color: #b45309; }
+    [data-theme="light"] .status-В-планах { color: #475569; }
+    [data-theme="light"] .status-Брошено { color: #b91c1c; }
+
+    .rating-pill {
+      font-weight: 700;
+      color: var(--warning);
+    }
+
+    .actions-cell {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--text-muted);
+    }
+
+    /* Модальные окна */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 460px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal h2 {
+      font-size: 1.2rem;
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+    }
+
+    .error-banner {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--danger);
+      color: #fca5a5;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+    [data-theme="light"] .error-banner { color: #b91c1c; }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 12px;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Media Tracker</h1>
+        <p>Персональный менеджер медиаколлекции (Python + Flask + SQLite)</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-secondary" id="themeToggle" type="button">Сменить тему</button>
+        <button class="btn btn-success" id="exportBtn" type="button">Экспорт в CSV</button>
+        <button class="btn btn-primary" id="addBtn" type="button">+ Добавить запись</button>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Всего в выборке</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Завершено</div>
+        <div class="stat-value" id="statDone">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">В процессе</div>
+        <div class="stat-value" id="statProgress">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Средняя оценка</div>
+        <div class="stat-value" id="statRating">—</div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div class="filters">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Живой поиск по названию или автору..."
+        />
+        <select id="typeFilter">
+          <option value="Все">Все типы</option>
+          {% for t in media_types %}
+          <option value="{{ t }}">{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </section>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 60px;">ID</th>
+            <th>Название</th>
+            <th>Автор / Создатель</th>
+            <th style="width: 120px;">Тип</th>
+            <th style="width: 140px;">Статус</th>
+            <th style="width: 120px;">Оценка</th>
+            <th style="width: 180px; text-align: right;">Действия</th>
+          </tr>
+        </thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState" style="display: none;">
+        Записей по текущему фильтру не найдено. Нажмите «+ Добавить запись», чтобы создать новую.
+      </div>
+    </div>
+    <div class="hint">Подсказка: двойной клик по строке открывает окно редактирования.</div>
+  </div>
+
+  <!-- Модальное окно добавления / редактирования -->
+  <div class="modal-backdrop" id="itemModal">
+    <div class="modal">
+      <h2 id="modalTitle">Добавить запись</h2>
+      <div class="error-banner" id="formError"></div>
+      <form id="itemForm">
+        <input type="hidden" id="itemId" />
+        <div class="form-group">
+          <label for="fieldTitle">Название *</label>
+          <input type="text" id="fieldTitle" placeholder="Например: Мастер и Маргарита" required />
+        </div>
+        <div class="form-group">
+          <label for="fieldCreator">Автор / Создатель</label>
+          <input type="text" id="fieldCreator" placeholder="Автор, режиссёр или студия" />
+        </div>
+        <div class="form-group">
+          <label for="fieldType">Тип медиа</label>
+          <select id="fieldType">
+            {% for t in media_types %}
+            <option value="{{ t }}">{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="fieldStatus">Статус освоения</label>
+          <select id="fieldStatus">
+            {% for s in statuses %}
+            <option value="{{ s }}">{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="fieldRating">Оценка (1–10)</label>
+          <select id="fieldRating">
+            <option value="">Без оценки</option>
+            {% for r in range(1, 11) %}
+            <option value="{{ r }}">{{ r }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelModalBtn">Отмена</button>
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модальное окно предупреждения о дубликате -->
+  <div class="modal-backdrop" id="duplicateModal">
+    <div class="modal">
+      <h2>Обнаружен дубликат</h2>
+      <p id="duplicateText" style="color: var(--text-muted); margin-bottom: 16px;">
+        Элемент с таким названием и автором уже существует. Продолжить?
+      </p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="dupCancelBtn">Отмена</button>
+        <button type="button" class="btn btn-primary" id="dupConfirmBtn">Всё равно сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно подтверждения удаления -->
+  <div class="modal-backdrop" id="deleteModal">
+    <div class="modal">
+      <h2>Подтверждение удаления</h2>
+      <p id="deleteText" style="color: var(--text-muted); margin-bottom: 16px;">
+        Вы действительно хотите удалить выбранную запись?
+      </p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="delCancelBtn">Отмена</button>
+        <button type="button" class="btn btn-danger" id="delConfirmBtn">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentItems = [];
+    let pendingPayload = null;
+    let pendingDeleteId = null;
+
+    const itemsBody = document.getElementById("itemsBody");
+    const emptyState = document.getElementById("emptyState");
+    const searchInput = document.getElementById("searchInput");
+    const typeFilter = document.getElementById("typeFilter");
+
+    const itemModal = document.getElementById("itemModal");
+    const duplicateModal = document.getElementById("duplicateModal");
+    const deleteModal = document.getElementById("deleteModal");
+    const formError = document.getElementById("formError");
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadItems() {
+      const params = new URLSearchParams({
+        search: searchInput.value,
+        type: typeFilter.value
+      });
+      const res = await fetch(`/api/items?${params.toString()}`);
+      currentItems = await res.json();
+      renderTable(currentItems);
+      updateStats(currentItems);
+    }
+
+    function updateStats(items) {
+      document.getElementById("statTotal").textContent = items.length;
+      document.getElementById("statDone").textContent = items.filter(i => i.status === "Завершено").length;
+      document.getElementById("statProgress").textContent = items.filter(i => i.status === "В процессе").length;
+      const rated = items.filter(i => i.rating !== null && i.rating !== undefined);
+      if (rated.length === 0) {
+        document.getElementById("statRating").textContent = "—";
+      } else {
+        const avg = rated.reduce((acc, i) => acc + i.rating, 0) / rated.length;
+        document.getElementById("statRating").textContent = avg.toFixed(1) + " / 10";
+      }
+    }
+
+    function renderTable(items) {
+      itemsBody.innerHTML = "";
+      if (!items.length) {
+        emptyState.style.display = "block";
+        return;
+      }
+      emptyState.style.display = "none";
+
+      items.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.ondblclick = () => openEditModal(item);
+        const statusClass = "status-" + item.status.replace(/\s+/g, "-");
+        const ratingHtml = item.rating !== null
+          ? `<span class="rating-pill">★ ${item.rating}/10</span>`
+          : `<span style="color: var(--text-muted);">Без оценки</span>`;
+
+        tr.innerHTML = `
+          <td>${item.id}</td>
+          <td><strong>${escapeHtml(item.title)}</strong></td>
+          <td>${escapeHtml(item.creator) || "—"}</td>
+          <td><span class="badge badge-type">${escapeHtml(item.media_type)}</span></td>
+          <td><span class="badge ${statusClass}">${escapeHtml(item.status)}</span></td>
+          <td>${ratingHtml}</td>
+          <td>
+            <div class="actions-cell">
+              <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); openEditById(${item.id})">Изменить</button>
+              <button class="btn btn-danger btn-sm" onclick="event.stopPropagation(); askDelete(${item.id}, '${escapeHtml(item.title).replace(/'/g, "\\'")}')">Удалить</button>
+            </div>
+          </td>
+        `;
+        itemsBody.appendChild(tr);
+      });
+    }
+
+    function openAddModal() {
+      document.getElementById("modalTitle").textContent = "Добавить запись";
+      document.getElementById("itemId").value = "";
+      document.getElementById("fieldTitle").value = "";
+      document.getElementById("fieldCreator").value = "";
+      document.getElementById("fieldType").value = "Книга";
+      document.getElementById("fieldStatus").value = "В планах";
+      document.getElementById("fieldRating").value = "";
+      formError.style.display = "none";
+      itemModal.classList.add("open");
+      document.getElementById("fieldTitle").focus();
+    }
+
+    function openEditById(id) {
+      const item = currentItems.find(i => i.id === id);
+      if (item) openEditModal(item);
+    }
+
+    function openEditModal(item) {
+      document.getElementById("modalTitle").textContent = "Редактировать запись";
+      document.getElementById("itemId").value = item.id;
+      document.getElementById("fieldTitle").value = item.title;
+      document.getElementById("fieldCreator").value = item.creator || "";
+      document.getElementById("fieldType").value = item.media_type;
+      document.getElementById("fieldStatus").value = item.status;
+      document.getElementById("fieldRating").value = item.rating !== null ? String(item.rating) : "";
+      formError.style.display = "none";
+      itemModal.classList.add("open");
+    }
+
+    async function submitItem(force = false) {
+      const id = document.getElementById("itemId").value;
+      const ratingRaw = document.getElementById("fieldRating").value;
+      const payload = {
+        title: document.getElementById("fieldTitle").value,
+        creator: document.getElementById("fieldCreator").value,
+        media_type: document.getElementById("fieldType").value,
+        status: document.getElementById("fieldStatus").value,
+        rating: ratingRaw === "" ? null : Number(ratingRaw),
+        force: force
+      };
+
+      const url = id ? `/api/items/${id}` : "/api/items";
+      const method = id ? "PUT" : "POST";
+
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (res.status === 409 && data.duplicate) {
+        pendingPayload = true;
+        document.getElementById("duplicateText").textContent = data.message;
+        duplicateModal.classList.add("open");
+        return;
+      }
+
+      if (!res.ok) {
+        formError.textContent = data.error || "Ошибка сохранения.";
+        formError.style.display = "block";
+        return;
+      }
+
+      duplicateModal.classList.remove("open");
+      itemModal.classList.remove("open");
+      await loadItems();
+    }
+
+    function askDelete(id, title) {
+      pendingDeleteId = id;
+      document.getElementById("deleteText").textContent = `Вы действительно хотите удалить запись «${title}»?`;
+      deleteModal.classList.add("open");
+    }
+
+    document.getElementById("addBtn").onclick = openAddModal;
+    document.getElementById("cancelModalBtn").onclick = () => itemModal.classList.remove("open");
+    document.getElementById("itemForm").onsubmit = (e) => {
+      e.preventDefault();
+      submitItem(false);
+    };
+
+    document.getElementById("dupCancelBtn").onclick = () => duplicateModal.classList.remove("open");
+    document.getElementById("dupConfirmBtn").onclick = () => submitItem(true);
+
+    document.getElementById("delCancelBtn").onclick = () => deleteModal.classList.remove("open");
+    document.getElementById("delConfirmBtn").onclick = async () => {
+      if (pendingDeleteId !== null) {
+        await fetch(`/api/items/${pendingDeleteId}`, { method: "DELETE" });
+        pendingDeleteId = null;
+        deleteModal.classList.remove("open");
+        await loadItems();
+      }
+    };
+
+    document.getElementById("exportBtn").onclick = () => {
+      const params = new URLSearchParams({
+        search: searchInput.value,
+        type: typeFilter.value
+      });
+      window.location.href = `/api/export?${params.toString()}`;
+    };
+
+    document.getElementById("themeToggle").onclick = () => {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      localStorage.setItem("mt_theme", next);
+    };
+
+    const savedTheme = localStorage.getItem("mt_theme");
+    if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+
+    searchInput.addEventListener("input", loadItems);
+    typeFilter.addEventListener("change", loadItems);
+
+    loadItems();
+  </script>
+</body>
+</html>
